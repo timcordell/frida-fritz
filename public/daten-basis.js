@@ -75,8 +75,7 @@ const ARTIKEL = [
   "fotos": [
    "27_Nitro_Coffee_Keg_64__IMG_6062.jpg",
    "27_Nitro_Coffee_Keg_64__IMG_6115.jpg",
-   "27_Nitro_Coffee_Keg_64__IMG_6116.jpg",
-   "27_Nitro_Coffee_Keg_64__IMG_7266.jpg"
+   "27_Nitro_Coffee_Keg_64__IMG_6116.jpg"
   ]
  },
  {
@@ -122,9 +121,7 @@ const ARTIKEL = [
   "stand": "Verfügbar",
   "fotos": [
    "40_Stabmixer_MP450_Combi__IMG_6089.jpg",
-   "40_Stabmixer_MP450_Combi__IMG_6090.jpg",
-   "40_Stabmixer_MP450_Combi__IMG_7256.jpg",
-   "40_Stabmixer_MP450_Combi__IMG_7257.jpg"
+   "40_Stabmixer_MP450_Combi__IMG_6090.jpg"
   ]
  },
  {
@@ -344,8 +341,7 @@ const ARTIKEL = [
   "vb": true,
   "stand": "Verfügbar",
   "fotos": [
-   "96_Sektglaeser_IKEA_SVALKA_57Stk__IMG_7274.jpg",
-   "96_Sektglaeser_IKEA_SVALKA_57Stk__IMG_7272.jpg"
+   "96_Sektglaeser_IKEA_SVALKA_57Stk__IMG_7274.jpg"
   ]
  },
  {
@@ -417,8 +413,78 @@ const ARTIKEL = [
   "vb": false,
   "stand": "Verfügbar",
   "fotos": [
-   "115_Trinkglas_VEGA_0-4l__IMG_7270.jpg",
-   "115_Trinkglas_VEGA_0-4l__IMG_7273.jpg"
+   "115_Trinkglas_VEGA_0-4l__IMG_7270.jpg"
+  ]
+ },
+ {
+  "id": "116_Sektglaeser_SVALKA",
+  "nr": 116,
+  "titel": "Sektgläser IKEA SVALKA Sektkelche",
+  "gruppe": "Haus & Deko",
+  "zustand": "Gebraucht, guter Zustand",
+  "beschreibung": "Sektgläser der Serie IKEA SVALKA aus Betriebsauflösung. Gebraucht, gespült. Abholung.",
+  "preis": 3,
+  "vb": false,
+  "stand": "Verfügbar",
+  "fotos": [
+   "116_Sektglaeser_SVALKA__IMG_7272.jpg"
+  ]
+ },
+ {
+  "id": "117_Weinglaeser",
+  "nr": 117,
+  "titel": "Weingläser Gastro",
+  "gruppe": "Haus & Deko",
+  "zustand": "Gebraucht, guter Zustand",
+  "beschreibung": "Weingläser aus Betriebsauflösung. Gebraucht, gespült. Abholung.",
+  "preis": 3,
+  "vb": false,
+  "stand": "Verfügbar",
+  "fotos": [
+   "117_Weinglaeser__IMG_7271.jpg"
+  ]
+ },
+ {
+  "id": "118_Wassergl_VEGA_0-2l",
+  "nr": 118,
+  "titel": "Wassergläser 0,2 L VEGA Pasabahce Gastro",
+  "gruppe": "Gastronomie",
+  "zustand": "Gebraucht, guter Zustand",
+  "beschreibung": "Wassergläser VEGA von Pasabahce, 0,2 Liter, aus Betriebsauflösung. Gebraucht, gespült. 1 € pro Stück. Abholung.",
+  "preis": 1,
+  "vb": false,
+  "stand": "Verfügbar",
+  "fotos": [
+   "118_Wassergl_VEGA_0-2l__IMG_7273.jpg"
+  ]
+ },
+ {
+  "id": "119_Nitro_Keg_Edelstahl",
+  "nr": 119,
+  "titel": "Nitro Coffee Keg Edelstahl Cold Brew Dispenser",
+  "gruppe": "Gastronomie",
+  "zustand": "Gebraucht, guter Zustand",
+  "beschreibung": "Nitro-Keg aus Edelstahl mit Zapfhahn für Nitro Cold Brew. Aus Betriebsauflösung. Abholung.",
+  "preis": 50,
+  "vb": false,
+  "stand": "Verfügbar",
+  "fotos": [
+   "119_Nitro_Keg_Edelstahl__IMG_7266.jpg"
+  ]
+ },
+ {
+  "id": "120_Stabmixer_Robot_Coupe",
+  "nr": 120,
+  "titel": "Robot Coupe Stabmixer mit Schneebesenaufsatz",
+  "gruppe": "Gastronomie",
+  "zustand": "Gebraucht, guter Zustand",
+  "beschreibung": "Profi-Stabmixer der Marke Robot Coupe aus Betriebsauflösung. Mit Schneebesenaufsatz (ohne Turbo-Mixer- bzw. Schredderaufsatz). Abholung.",
+  "preis": 50,
+  "vb": false,
+  "stand": "Verfügbar",
+  "fotos": [
+   "120_Stabmixer_Robot_Coupe__IMG_7256.jpg",
+   "120_Stabmixer_Robot_Coupe__IMG_7257.jpg"
   ]
  }
 ];
