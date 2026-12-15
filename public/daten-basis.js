@@ -24,7 +24,7 @@ const ARTIKEL = [
   "zustand": "Gebraucht, guter Zustand",
   "beschreibung": "Pendelleuchten in roter Rattan-/Flechtoptik aus Betriebsauflösung. Abholung.",
   "preis": 15,
-  "vb": true,
+  "vb": false,
   "stand": "Verfügbar",
   "fotos": [
    "13_Haengelampen_gruen__IMG_6020.jpg",
