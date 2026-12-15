@@ -75,7 +75,8 @@ const ARTIKEL = [
   "fotos": [
    "27_Nitro_Coffee_Keg_64__IMG_6062.jpg",
    "27_Nitro_Coffee_Keg_64__IMG_6115.jpg",
-   "27_Nitro_Coffee_Keg_64__IMG_6116.jpg"
+   "27_Nitro_Coffee_Keg_64__IMG_6116.jpg",
+   "27_Nitro_Coffee_Keg_64__IMG_7266.jpg"
   ]
  },
  {
@@ -121,7 +122,9 @@ const ARTIKEL = [
   "stand": "Verfügbar",
   "fotos": [
    "40_Stabmixer_MP450_Combi__IMG_6089.jpg",
-   "40_Stabmixer_MP450_Combi__IMG_6090.jpg"
+   "40_Stabmixer_MP450_Combi__IMG_6090.jpg",
+   "40_Stabmixer_MP450_Combi__IMG_7256.jpg",
+   "40_Stabmixer_MP450_Combi__IMG_7257.jpg"
   ]
  },
  {
@@ -341,7 +344,8 @@ const ARTIKEL = [
   "vb": true,
   "stand": "Verfügbar",
   "fotos": [
-   "96_Sektglaeser_IKEA_SVALKA_57Stk__IMG_7274.jpg"
+   "96_Sektglaeser_IKEA_SVALKA_57Stk__IMG_7274.jpg",
+   "96_Sektglaeser_IKEA_SVALKA_57Stk__IMG_7272.jpg"
   ]
  },
  {
@@ -413,7 +417,8 @@ const ARTIKEL = [
   "vb": false,
   "stand": "Verfügbar",
   "fotos": [
-   "115_Trinkglas_VEGA_0-4l__IMG_7270.jpg"
+   "115_Trinkglas_VEGA_0-4l__IMG_7270.jpg",
+   "115_Trinkglas_VEGA_0-4l__IMG_7273.jpg"
   ]
  }
 ];
