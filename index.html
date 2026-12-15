@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0a44e116-20d8-4be3-b1d6-c64140492ec0
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0a44e116-20d8-4be3-b1d6-c64140492ec0
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frida &amp; Fritz – Betriebsauflösung</title>
+<meta name="description" content="Betriebsauflösung Frida & Fritz – Gastronomie- und Ladeneinrichtung zur Abholung.">
+<style>
+  :root{
+    --papier:#faf8f4; --tinte:#26221d; --grau:#6f675c; --linie:#e3ddd2;
+    --karte:#fffdfa; --gruen:#3f6b4a; --gelb:#a8761f; --rot:#8c4a3f;
+    --akzent:#2f5d50;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--papier); color:var(--tinte);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  img{display:block; max-width:100%}
+  button{font:inherit; cursor:pointer}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
+
+  /* ---------- Kopf ---------- */
+  header{border-bottom:1px solid var(--linie); background:var(--karte)}
+  .kopf{padding:44px 0 34px}
+  .marke{font-size:34px; font-weight:700; letter-spacing:-.02em; margin:0}
+  .untertitel{margin:6px 0 0; color:var(--grau); font-size:17px}
+  .intro{margin:18px 0 0; max-width:66ch}
+  .ort{margin:14px 0 0; font-size:14px; color:var(--grau)}
+
+  /* ---------- Steuerung ---------- */
+  .steuer{
+    position:sticky; top:0; z-index:40; background:rgba(250,248,244,.94);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--linie); padding:12px 0;
+  }
+  .steuer-innen{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .suche{
+    flex:1 1 240px; min-width:180px; padding:10px 14px; border:1px solid var(--linie);
+    border-radius:9px; background:var(--karte); color:var(--tinte); font:inherit;
+  }
+  .suche:focus{outline:2px solid var(--akzent); outline-offset:-1px}
+  .chips{display:flex; gap:6px; flex-wrap:wrap}
+  .chip{
+    padding:8px 13px; border:1px solid var(--linie); border-radius:999px;
+    background:var(--karte); color:var(--grau); font-size:14px;
+  }
+  .chip[aria-pressed="true"]{background:var(--akzent); border-color:var(--akzent); color:#fff}
+  .zaehler{margin-left:auto; font-size:14px; color:var(--grau); white-space:nowrap}
+
+  /* ---------- Raster ---------- */
+  .raster{
+    display:grid; gap:20px; padding:28px 0 60px;
+    grid-template-columns:repeat(auto-fill,minmax(238px,1fr));
+  }
+  .karte{
+    background:var(--karte); border:1px solid var(--linie); border-radius:13px;
+    overflow:hidden; text-align:left; padding:0; width:100%;
+    transition:transform .14s ease, box-shadow .14s ease, border-color .14s;
+  }
+  .karte:hover{transform:translateY(-2px); box-shadow:0 8px 22px rgba(38,34,29,.09); border-color:#cfc6b7}
+  .bildbox{position:relative; aspect-ratio:4/3; background:#efeae1; overflow:hidden}
+  .bildbox img{width:100%; height:100%; object-fit:cover}
+  .platzhalter{
+    width:100%; height:100%; display:flex; flex-direction:column; gap:8px;
+    align-items:center; justify-content:center; color:#a99e8c;
+    background:repeating-linear-gradient(45deg,#f2ede4,#f2ede4 12px,#eee8dd 12px,#eee8dd 24px);
+  }
+  .platzhalter svg{width:34px; height:34px; opacity:.65}
+  .platzhalter span{font-size:12.5px; font-weight:600; letter-spacing:.03em}
+  .karte-text{padding:13px 15px 16px}
+  .nr{font-size:12px; color:var(--grau); letter-spacing:.06em}
+  .karte h3{margin:3px 0 9px; font-size:15.5px; line-height:1.35; font-weight:600}
+  .preis{font-size:17px; font-weight:700}
+  .preis .vb{font-size:13px; font-weight:500; color:var(--grau)}
+  .anfrage{font-size:15px; font-weight:600; color:var(--grau)}
+
+  .badge{
+    position:absolute; top:10px; left:10px; padding:4px 10px; border-radius:999px;
+    font-size:12px; font-weight:600; color:#fff; background:var(--gruen);
+  }
+  .badge.reserviert{background:var(--gelb)}
+  .badge.verkauft{background:var(--rot)}
+  .karte.weg .bildbox img{filter:grayscale(1); opacity:.5}
+  .karte.weg h3, .karte.weg .preis{opacity:.55}
+  .karte.weg .preis{text-decoration:line-through}
+  .fotozahl{
+    position:absolute; bottom:9px; right:9px; padding:3px 8px; border-radius:6px;
+    background:rgba(20,17,14,.66); color:#fff; font-size:12px;
+  }
+  .leer{padding:70px 0; text-align:center; color:var(--grau)}
+
+  /* ---------- Detail ---------- */
+  .overlay{position:fixed; inset:0; z-index:100; background:rgba(28,25,21,.62);
+    display:none; overflow-y:auto; padding:26px 16px}
+  .overlay.auf{display:block}
+  .blatt{max-width:940px; margin:0 auto; background:var(--karte);
+    border-radius:15px; overflow:hidden; box-shadow:0 18px 50px rgba(0,0,0,.3)}
+  .blatt-kopf{display:flex; align-items:center; gap:12px; padding:14px 20px;
+    border-bottom:1px solid var(--linie); position:sticky; top:0; background:var(--karte); z-index:2}
+  .blatt-kopf .nr{flex:1}
+  .zu{border:1px solid var(--linie); background:var(--papier); border-radius:8px;
+    width:34px; height:34px; font-size:19px; line-height:1; color:var(--grau)}
+  .buehne{background:#efeae1; min-height:180px}
+  .buehne img{width:100%; max-height:60vh; object-fit:contain; margin:0 auto}
+  .buehne .platzhalter{min-height:230px}
+  .streifen{display:flex; gap:8px; padding:10px 20px; overflow-x:auto; border-bottom:1px solid var(--linie)}
+  .mini-wrap{position:relative; flex:0 0 auto}
+  .streifen img{width:74px; height:56px; object-fit:cover; border-radius:7px;
+    border:2px solid transparent; cursor:pointer; display:block}
+  .streifen img.aktiv{border-color:var(--akzent)}
+  .weg-x{
+    display:none; position:absolute; top:-6px; right:-6px; width:22px; height:22px;
+    border-radius:50%; border:2px solid var(--karte); background:var(--rot); color:#fff;
+    font-size:13px; line-height:1; padding:0; align-items:center; justify-content:center;
+  }
+  body.bearbeiten .weg-x{display:flex}
+  .blatt-text{padding:22px 24px 30px}
+  .blatt-text h2{margin:0 0 12px; font-size:24px; line-height:1.25}
+  .fakten{display:flex; gap:10px 26px; flex-wrap:wrap; padding:14px 0;
+    border-top:1px solid var(--linie); border-bottom:1px solid var(--linie); margin:14px 0 18px}
+  .fakt{font-size:14px}
+  .fakt b{display:block; font-size:12px; color:var(--grau); font-weight:600;
+    letter-spacing:.05em; text-transform:uppercase}
+  .beschr{white-space:pre-wrap; max-width:66ch}
+  .kontaktbox{margin-top:22px; padding:16px 18px; background:var(--papier);
+    border:1px solid var(--linie); border-radius:11px; font-size:15px}
+  .kontaktbox b{display:block; margin-bottom:3px}
+  .fotohinweis{
+    margin:14px 0 0; padding:11px 14px; border-radius:9px; font-size:14px;
+    background:#fdf6e7; border:1px solid #efdfba; color:#6b5526;
+  }
+
+  /* ---------- Bearbeiten ---------- */
+  .balken{display:none; position:sticky; top:0; z-index:60; background:var(--akzent);
+    color:#fff; padding:9px 0; font-size:14px}
+  body.bearbeiten .balken{display:block}
+  .balken-innen{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .balken .rechts{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+  .knopf{padding:7px 14px; border-radius:8px; border:1px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.14); color:#fff; font-size:14px}
+  .knopf.stark{background:#fff; color:var(--akzent); border-color:#fff; font-weight:700}
+  .knopf:disabled{opacity:.45; cursor:default}
+
+  .feld{display:none; margin-top:18px; border-top:2px solid var(--akzent); padding-top:16px}
+  body.bearbeiten .feld{display:block}
+  .feld > h4{margin:0 0 12px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--akzent)}
+  .feld label{display:block; font-size:12px; color:var(--grau); font-weight:600;
+    letter-spacing:.05em; text-transform:uppercase; margin-bottom:4px}
+  .feld input, .feld select, .feld textarea{
+    width:100%; padding:9px 12px; border:1px solid var(--linie); border-radius:8px;
+    font:inherit; background:var(--papier); color:var(--tinte)}
+  .feld textarea{min-height:150px; resize:vertical; line-height:1.55}
+  .feld input:focus,.feld select:focus,.feld textarea:focus{
+    outline:2px solid var(--akzent); outline-offset:-1px; background:#fff}
+  .feldreihe{display:flex; gap:12px; flex-wrap:wrap}
+  .feldreihe > *{flex:1 1 150px}
+  .abstand{margin-top:12px}
+  .geaendert{position:absolute; top:10px; right:10px; background:var(--akzent); color:#fff;
+    font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; display:none}
+  body.bearbeiten .karte.dirty .geaendert{display:block}
+  .hinweis{font-size:13px; color:var(--grau); margin-top:8px}
+
+  .dropzone{
+    margin-top:12px; padding:20px; border:2px dashed #c9c0af; border-radius:11px;
+    text-align:center; color:var(--grau); font-size:14px; background:var(--papier);
+    transition:border-color .15s, background .15s;
+  }
+  .dropzone.drueber{border-color:var(--akzent); background:#eef4f1; color:var(--akzent)}
+  .dropzone b{display:block; margin-bottom:3px; color:var(--tinte); font-size:15px}
+  .dropzone input[type=file]{display:none}
+  .waehlen{
+    margin-top:10px; padding:8px 16px; border-radius:8px; border:1px solid var(--akzent);
+    background:var(--akzent); color:#fff; font-size:14px;
+  }
+  .fortschritt{margin-top:10px; font-size:13px; color:var(--akzent); font-weight:600}
+
+  .gefahr{border-top:1px dashed var(--linie); padding-top:14px}
+  .loeschen{
+    padding:8px 16px; border-radius:8px; border:1px solid var(--rot);
+    background:#fff; color:var(--rot); font-size:14px; font-weight:600;
+  }
+  .loeschen:hover{background:var(--rot); color:#fff}
+
+  footer{border-top:1px solid var(--linie); padding:26px 0 40px; color:var(--grau); font-size:14px}
+
+  @media (max-width:640px){
+    .kopf{padding:30px 0 24px}
+    .marke{font-size:27px}
+    .raster{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:13px}
+    .blatt-text{padding:18px 16px 26px}
+    .zaehler{margin-left:0; width:100%}
+  }
+  @media print{ .steuer,.balken,.overlay,footer{display:none!important} .karte{break-inside:avoid} }
+</style>
+</head>
+<body>
+
+<div class="balken" id="balken">
+  <div class="wrap balken-innen">
+    <b>Bearbeiten-Modus</b>
+    <span id="balkenText">Keine Änderungen</span>
+    <span class="rechts">
+      <button class="knopf" id="btnVerwerfen">Verwerfen</button>
+      <button class="knopf" id="btnNeu">+ Neuer Artikel</button>
+      <button class="knopf" id="btnFotos">Sicherung (ZIP)</button>
+      <button class="knopf stark" id="btnSpeichern">Jetzt veröffentlichen</button>
+      <button class="knopf" id="btnRaus">Modus verlassen</button>
+    </span>
+  </div>
+</div>
+
+<header>
+  <div class="wrap kopf">
+    <h1 class="marke" id="kTitel">Frida &amp; Fritz</h1>
+    <p class="untertitel" id="kUnter"></p>
+    <p class="intro" id="kIntro"></p>
+    <p class="ort" id="kOrt"></p>
+  </div>
+</header>
+
+<div class="steuer">
+  <div class="wrap steuer-innen">
+    <input class="suche" id="suche" type="search" placeholder="Suchen – z. B. Eismaschine, Stühle, Beko" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <span class="zaehler" id="zaehler"></span>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="raster" id="raster"></div>
+  <div class="leer" id="leer" hidden>Nichts gefunden. Anderen Suchbegriff probieren.</div>
+</main>
+
+<footer>
+  <div class="wrap"><span id="fKontakt"></span> · <a href="#bearbeiten" style="color:inherit">Bearbeiten</a></div>
+</footer>
+
+<div class="overlay" id="overlay"><div class="blatt" id="blatt"></div></div>
+<datalist id="gruppenListe"></datalist>
+
+<script src="daten.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  if (typeof ARTIKEL === "undefined") {
+    document.getElementById("raster").innerHTML =
+      '<p style="padding:40px 0">Die Datei <b>daten.js</b> wurde nicht gefunden. ' +
+      'Sie muss im selben Ordner liegen wie diese Seite.</p>';
+    return;
+  }
+
+  var SPEICHER = "fridafritz.aenderungen.v2";
+  var STAENDE  = ["Verfügbar", "Reserviert", "Verkauft"];
+  var KAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+    'stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>' +
+    '<circle cx="12" cy="13" r="4"/></svg>';
+
+  // =========================================================================
+  // Fotospeicher im Browser (IndexedDB) – hält neu hochgeladene Bilder
+  // =========================================================================
+  var DB = null, urlCache = {};
+  function db(){
+    return new Promise(function(ok, fehler){
+      if (DB) return ok(DB);
+      var a = indexedDB.open("fridafritz-fotos", 1);
+      a.onupgradeneeded = function(e){
+        if (!e.target.result.objectStoreNames.contains("bilder"))
+          e.target.result.createObjectStore("bilder");
+      };
+      a.onsuccess = function(){ DB = a.result; ok(DB); };
+      a.onerror = function(){ fehler(a.error); };
+    });
+  }
+  function idbSet(schluessel, blob){
+    return db().then(function(d){ return new Promise(function(ok,f){
+      var t = d.transaction("bilder","readwrite").objectStore("bilder").put(blob, schluessel);
+      t.onsuccess = ok; t.onerror = function(){ f(t.error); };
+    });});
+  }
+  function idbAlle(){
+    return db().then(function(d){ return new Promise(function(ok,f){
+      var st = d.transaction("bilder","readonly").objectStore("bilder");
+      var k = st.getAllKeys(), v = st.getAll(), r = {};
+      k.onsuccess = function(){ v.onsuccess = function(){
+        k.result.forEach(function(key,i){ r[key] = v.result[i]; }); ok(r);
+      };};
+      st.transaction.onerror = function(){ f(st.transaction.error); };
+    });});
+  }
+  function idbLeeren(){
+    return db().then(function(d){ return new Promise(function(ok,f){
+      var t = d.transaction("bilder","readwrite").objectStore("bilder").clear();
+      t.onsuccess = ok; t.onerror = function(){ f(t.error); };
+    });});
+  }
+
+  var lokaleFotos = {};   // "fotos/name.jpg" -> Blob
+  function bildQuelle(pfad){
+    if (!lokaleFotos[pfad]) return pfad;
+    if (!urlCache[pfad]) urlCache[pfad] = URL.createObjectURL(lokaleFotos[pfad]);
+    return urlCache[pfad];
+  }
+  function anzahlNeueFotos(){
+    return Object.keys(lokaleFotos).filter(function(k){ return k.indexOf("fotos/") === 0; }).length;
+  }
+
+  // =========================================================================
+  // Zustand
+  // =========================================================================
+  var SPEICHER_GELOESCHT = "fridafritz.geloescht.v1";
+  var SPEICHER_NEU = "fridafritz.neu.v1";
+  var daten = JSON.parse(JSON.stringify(ARTIKEL));
+  var kopf  = JSON.parse(JSON.stringify(KOPF));
+  var aenderungen = ladeAenderungen();
+  var geloeschteIds = ladeGeloescht();
+  var neueArtikel = ladeNeu();
+  daten = daten.concat(neueArtikel);
+  daten = daten.filter(function(a){ return geloeschteIds.indexOf(a.id) === -1; });
+
+  var filterGruppe = "Alle", suchwort = "", offenerArtikel = null, offenesFoto = 0;
+
+  function ladeAenderungen(){
+    try { return JSON.parse(localStorage.getItem(SPEICHER)) || {}; } catch(e){ return {}; }
+  }
+  function ladeGeloescht(){
+    try { return JSON.parse(localStorage.getItem(SPEICHER_GELOESCHT)) || []; } catch(e){ return []; }
+  }
+  function sichereGeloescht(){
+    try { localStorage.setItem(SPEICHER_GELOESCHT, JSON.stringify(geloeschteIds)); } catch(e){}
+  }
+  function ladeNeu(){
+    try { return JSON.parse(localStorage.getItem(SPEICHER_NEU)) || []; } catch(e){ return []; }
+  }
+  function sichereNeu(){
+    try { localStorage.setItem(SPEICHER_NEU, JSON.stringify(neueArtikel)); } catch(e){}
+  }
+  function slugify(s){
+    return (s || "Artikel").normalize("NFKD").replace(/[̀-ͯ]/g,"")
+      .replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_+|_+$/g,"") || "Artikel";
+  }
+  function naechsteNr(){
+    return daten.reduce(function(m,a){ return Math.max(m, a.nr); }, 0) + 1;
+  }
+  function neuerArtikelAnlegen(){
+    var nr = naechsteNr();
+    var titel = "Neuer Artikel";
+    var a = {
+      id: nr + "_" + slugify(titel) + "_" + Date.now(),
+      nr: nr, titel: titel, gruppe: (gruppen[1] || "Sonstiges"),
+      zustand: "", beschreibung: "", preis: null, vb: false,
+      stand: "Verfügbar", fotos: []
+    };
+    neueArtikel.push(a);
+    sichereNeu();
+    daten.push(a);
+    balkenAktualisieren();
+    zeichne();
+    oeffne(a.id);
+  }
+  function artikelLoeschen(a){
+    var frage = 'Artikel "'+a.titel+'" (Nr. '+String(a.nr).padStart(2,"0")+') endgültig entfernen?\n\n'+
+      'Das kann NICHT rückgängig gemacht werden (auch nicht über "Verwerfen") und wirkt sich erst '+
+      'nach "Jetzt veröffentlichen" auf der veröffentlichten Seite aus.';
+    if (!confirm(frage)) return;
+    geloeschteIds.push(a.id);
+    sichereGeloescht();
+    daten = daten.filter(function(x){ return x.id !== a.id; });
+    if (aenderungen[a.id]){ delete aenderungen[a.id]; sichere(); }
+    schliesse();
+    balkenAktualisieren();
+  }
+  function sichere(){
+    try { localStorage.setItem(SPEICHER, JSON.stringify(aenderungen)); } catch(e){}
+  }
+  function wendeAn(){
+    daten.forEach(function(a){
+      var ae = aenderungen[a.id]; if (!ae) return;
+      ["preis","vb","beschreibung","stand","titel","fotos"].forEach(function(k){
+        if (k in ae) a[k] = ae[k];
+      });
+      a.ohneFotos = !a.fotos.length;
+    });
+  }
+  function anzahlAenderungen(){ return Object.keys(aenderungen).length; }
+
+  // =========================================================================
+  // Hilfen
+  // =========================================================================
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function euro(n){
+    return new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",
+      minimumFractionDigits:0,maximumFractionDigits:0}).format(n);
+  }
+  function preisHtml(a){
+    if (a.preis == null || a.preis === "") return '<span class="anfrage">Preis auf Anfrage</span>';
+    return '<span class="preis">' + euro(a.preis) + (a.vb ? ' <span class="vb">VB</span>' : '') + '</span>';
+  }
+  function nummer(a){ return "Nr. " + String(a.nr).padStart(2,"0"); }
+  function platzhalter(text){
+    return '<div class="platzhalter">' + KAMERA + '<span>' + esc(text || "Foto folgt") + '</span></div>';
+  }
+
+  // =========================================================================
+  // Kopf
+  // =========================================================================
+  function zeichneKopf(){
+    document.getElementById("kTitel").textContent = kopf.titel;
+    document.getElementById("kUnter").textContent = kopf.untertitel;
+    document.getElementById("kIntro").textContent = kopf.intro;
+    document.getElementById("kOrt").textContent   = kopf.ort;
+    document.getElementById("fKontakt").textContent = kopf.kontaktzeile;
+    document.title = kopf.titel + " – " + kopf.untertitel;
+  }
+
+  // =========================================================================
+  // Filter
+  // =========================================================================
+  var gruppen = ["Alle"].concat(Object.keys(daten.reduce(function(m,a){ m[a.gruppe]=1; return m; },{})).sort());
+  document.getElementById("chips").innerHTML = gruppen.map(function(g){
+    return '<button class="chip" data-g="'+esc(g)+'" aria-pressed="'+(g==="Alle")+'">'+esc(g)+'</button>';
+  }).join("");
+  document.getElementById("gruppenListe").innerHTML = gruppen.filter(function(g){ return g !== "Alle"; })
+    .map(function(g){ return '<option value="'+esc(g)+'">'; }).join("");
+  document.getElementById("chips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip"); if (!b) return;
+    filterGruppe = b.dataset.g;
+    [].forEach.call(this.querySelectorAll(".chip"), function(c){
+      c.setAttribute("aria-pressed", String(c === b));
+    });
+    zeichne();
+  });
+  document.getElementById("suche").addEventListener("input", function(){
+    suchwort = this.value.trim().toLowerCase(); zeichne();
+  });
+
+  // =========================================================================
+  // Raster
+  // =========================================================================
+  function sichtbare(){
+    return daten.filter(function(a){
+      if (filterGruppe !== "Alle" && a.gruppe !== filterGruppe) return false;
+      if (!suchwort) return true;
+      return (a.titel+" "+a.beschreibung+" "+a.gruppe+" "+a.zustand).toLowerCase().indexOf(suchwort) !== -1;
+    });
+  }
+
+  function zeichne(){
+    var liste = sichtbare();
+    document.getElementById("raster").innerHTML = liste.map(function(a){
+      var weg = (a.stand === "Verkauft");
+      var kl  = a.stand === "Reserviert" ? "reserviert" : (weg ? "verkauft" : "");
+      var inhalt = a.fotos.length
+        ? '<img loading="lazy" src="'+esc(bildQuelle("mini/"+a.fotos[0]))+'" alt="'+esc(a.titel)+'">'
+        : platzhalter("Foto folgt");
+      return '<button class="karte'+(weg?" weg":"")+(aenderungen[a.id]?" dirty":"")+
+        '" data-id="'+esc(a.id)+'">'+
+        '<div class="bildbox">'+inhalt+
+          (a.stand!=="Verfügbar" ? '<span class="badge '+kl+'">'+esc(a.stand)+'</span>' : '')+
+          '<span class="geaendert">geändert</span>'+
+          (a.fotos.length>1 ? '<span class="fotozahl">'+a.fotos.length+' Fotos</span>' : '')+
+        '</div>'+
+        '<div class="karte-text"><div class="nr">'+nummer(a)+'</div>'+
+          '<h3>'+esc(a.titel)+'</h3>'+preisHtml(a)+'</div></button>';
+    }).join("");
+
+    document.getElementById("leer").hidden = liste.length > 0;
+    var verf = daten.filter(function(a){ return a.stand === "Verfügbar"; }).length;
+    var ohne = daten.filter(function(a){ return !a.fotos.length; }).length;
+    document.getElementById("zaehler").textContent =
+      liste.length+" von "+daten.length+" Artikeln · "+verf+" verfügbar"+
+      (ohne ? " · "+ohne+" ohne Foto" : "");
+  }
+
+  document.getElementById("raster").addEventListener("click", function(e){
+    var k = e.target.closest(".karte"); if (k) oeffne(k.dataset.id);
+  });
+
+  // =========================================================================
+  // Detailansicht
+  // =========================================================================
+  var overlay = document.getElementById("overlay"), blatt = document.getElementById("blatt");
+
+  function oeffne(id){
+    offenerArtikel = daten.filter(function(a){ return a.id === id; })[0];
+    if (!offenerArtikel) return;
+    offenesFoto = 0; zeichneBlatt();
+    overlay.classList.add("auf"); document.body.style.overflow = "hidden";
+  }
+  function schliesse(){
+    overlay.classList.remove("auf"); document.body.style.overflow = "";
+    offenerArtikel = null; zeichne();
+  }
+
+  function zeichneBlatt(){
+    var a = offenerArtikel;
+    if (offenesFoto >= a.fotos.length) offenesFoto = 0;
+
+    var buehne = a.fotos.length
+      ? '<img src="'+esc(bildQuelle("fotos/"+a.fotos[offenesFoto]))+'" alt="'+esc(a.titel)+'">'
+      : platzhalter("Für diesen Artikel gibt es noch kein Foto");
+
+    var streifen = a.fotos.length > 1 || (a.fotos.length && document.body.classList.contains("bearbeiten"))
+      ? '<div class="streifen">' + a.fotos.map(function(f,i){
+          return '<span class="mini-wrap"><img src="'+esc(bildQuelle("mini/"+f))+'" data-i="'+i+'"'+
+                 (i===offenesFoto?' class="aktiv"':'')+' alt="Foto '+(i+1)+'">'+
+                 '<button class="weg-x" data-weg="'+i+'" title="Foto entfernen">&times;</button></span>';
+        }).join("") + '</div>'
+      : '';
+
+    blatt.innerHTML =
+      '<div class="blatt-kopf"><span class="nr">'+nummer(a)+'</span>'+
+        '<button class="zu" id="btnZu" aria-label="Schließen">&times;</button></div>'+
+      '<div class="buehne">'+buehne+'</div>'+streifen+
+      '<div class="blatt-text">'+
+        '<h2>'+esc(a.titel)+'</h2>'+preisHtml(a)+
+        '<div class="fakten">'+
+          '<div class="fakt"><b>Zustand</b>'+esc(a.zustand||"–")+'</div>'+
+          '<div class="fakt"><b>Kategorie</b>'+esc(a.gruppe)+'</div>'+
+          '<div class="fakt"><b>Status</b>'+esc(a.stand)+'</div>'+
+          '<div class="fakt"><b>Fotos</b>'+a.fotos.length+'</div>'+
+        '</div>'+
+        '<div class="beschr">'+esc(a.beschreibung)+'</div>'+
+        (a.fotos.length ? '' :
+          '<p class="fotohinweis">Zu diesem Artikel gibt es noch kein Foto. '+
+          'Bei Interesse melden Sie sich gerne – wir schicken Ihnen Bilder zu.</p>')+
+
+        '<div class="feld">'+
+          '<h4>Bearbeiten</h4>'+
+          '<div class="feldreihe">'+
+            '<div><label for="fPreis">Preis in Euro (leer = auf Anfrage)</label>'+
+              '<input id="fPreis" type="number" min="0" step="1" value="'+(a.preis==null?"":a.preis)+'"></div>'+
+            '<div><label for="fStand">Verfügbarkeit</label><select id="fStand">'+
+              STAENDE.map(function(s){ return '<option'+(s===a.stand?" selected":"")+'>'+s+'</option>'; }).join("")+
+            '</select></div>'+
+            '<div><label for="fVb">Verhandelbar</label><select id="fVb">'+
+              '<option value="ja"'+(a.vb?" selected":"")+'>VB anzeigen</option>'+
+              '<option value="nein"'+(a.vb?"":" selected")+'>Festpreis</option>'+
+            '</select></div>'+
+          '</div>'+
+          '<div class="abstand"><label for="fTitel">Titel</label>'+
+            '<input id="fTitel" type="text" value="'+esc(a.titel)+'"></div>'+
+          '<div class="abstand"><label for="fGruppe">Kategorie</label>'+
+            '<input id="fGruppe" type="text" list="gruppenListe" value="'+esc(a.gruppe)+'"></div>'+
+          '<div class="abstand"><label for="fText">Beschreibung</label>'+
+            '<textarea id="fText">'+esc(a.beschreibung)+'</textarea></div>'+
+          '<div class="abstand"><label>Fotos</label>'+
+            '<div class="dropzone" id="dropzone">'+
+              '<b>Fotos hierher ziehen</b>'+
+              'oder auswählen. Werden automatisch verkleinert.'+
+              '<br><button class="waehlen" type="button" id="btnWaehlen">Fotos auswählen</button>'+
+              '<input type="file" id="fFotos" accept="image/*" multiple>'+
+              '<div class="fortschritt" id="fortschritt"></div>'+
+            '</div>'+
+            (a.fotos.length ? '<p class="hinweis">Zum Entfernen auf das rote &times; am Vorschaubild klicken.</p>' : '')+
+          '</div>'+
+          '<p class="hinweis">Änderungen greifen sofort hier im Vorschau-Modus und bleiben zusätzlich '+
+            'in diesem Browser gesichert. Damit sie <b>für alle anderen</b> sichtbar werden: oben auf '+
+            '<b>Jetzt veröffentlichen</b> klicken.</p>'+
+          '<div class="abstand gefahr">'+
+            '<button class="loeschen" type="button" id="btnLoeschen">Artikel endgültig löschen</button>'+
+            '<p class="hinweis">Entfernt diesen Artikel komplett aus der Liste. Erst nach '+
+            '"Jetzt veröffentlichen" auf der veröffentlichten Seite sichtbar.</p>'+
+          '</div>'+
+        '</div>'+
+
+        '<div class="kontaktbox"><b>'+esc(kopf.kontakt)+'</b>'+esc(kopf.kontaktzeile)+'</div>'+
+      '</div>';
+
+    document.getElementById("btnZu").addEventListener("click", schliesse);
+
+    var st = blatt.querySelector(".streifen");
+    if (st) st.addEventListener("click", function(e){
+      var x = e.target.closest(".weg-x");
+      if (x){ fotoEntfernen(a, +x.dataset.weg); return; }
+      if (e.target.tagName !== "IMG") return;
+      offenesFoto = +e.target.dataset.i; zeichneBlatt();
+      if (blatt.scrollIntoView) blatt.scrollIntoView({block:"start"});
+    });
+
+    if (document.body.classList.contains("bearbeiten")) verdrahteFelder(a);
+  }
+
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) schliesse(); });
+  document.addEventListener("keydown", function(e){
+    if (!overlay.classList.contains("auf")) return;
+    if (e.key === "Escape") return schliesse();
+    if (!offenerArtikel || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight" && offenesFoto < offenerArtikel.fotos.length-1){ offenesFoto++; zeichneBlatt(); }
+    if (e.key === "ArrowLeft"  && offenesFoto > 0){ offenesFoto--; zeichneBlatt(); }
+  });
+
+  // =========================================================================
+  // Bearbeiten
+  // =========================================================================
+  function merke(a, feld, wert){
+    if (!aenderungen[a.id]) aenderungen[a.id] = {};
+    aenderungen[a.id][feld] = wert;
+    a[feld] = wert;
+    sichere(); balkenAktualisieren();
+  }
+
+  function verdrahteFelder(a){
+    function neuPreis(){
+      var alt = blatt.querySelector(".blatt-text > .preis, .blatt-text > .anfrage");
+      if (alt) alt.outerHTML = preisHtml(a);
+    }
+    document.getElementById("fPreis").addEventListener("input", function(){
+      merke(a, "preis", this.value === "" ? null : Number(this.value)); neuPreis();
+    });
+    document.getElementById("fVb").addEventListener("change", function(){
+      merke(a, "vb", this.value === "ja"); neuPreis();
+    });
+    document.getElementById("fStand").addEventListener("change", function(){
+      merke(a, "stand", this.value);
+      blatt.querySelectorAll(".fakt")[2].innerHTML = "<b>Status</b>" + esc(a.stand);
+    });
+    document.getElementById("fTitel").addEventListener("input", function(){
+      merke(a, "titel", this.value);
+      blatt.querySelector(".blatt-text h2").textContent = a.titel;
+    });
+    document.getElementById("fGruppe").addEventListener("input", function(){
+      merke(a, "gruppe", this.value);
+      blatt.querySelectorAll(".fakt")[1].innerHTML = "<b>Kategorie</b>" + esc(a.gruppe);
+    });
+    document.getElementById("fText").addEventListener("input", function(){
+      merke(a, "beschreibung", this.value);
+      blatt.querySelector(".beschr").textContent = a.beschreibung;
+    });
+    document.getElementById("btnLoeschen").addEventListener("click", function(){
+      artikelLoeschen(a);
+    });
+
+    // --- Foto-Upload ---
+    var zone = document.getElementById("dropzone");
+    var eingabe = document.getElementById("fFotos");
+    document.getElementById("btnWaehlen").addEventListener("click", function(){ eingabe.click(); });
+    eingabe.addEventListener("change", function(){ fotosAufnehmen(a, this.files); this.value = ""; });
+    ["dragenter","dragover"].forEach(function(ev){
+      zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.add("drueber"); });
+    });
+    ["dragleave","drop"].forEach(function(ev){
+      zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.remove("drueber"); });
+    });
+    zone.addEventListener("drop", function(e){
+      if (e.dataTransfer && e.dataTransfer.files) fotosAufnehmen(a, e.dataTransfer.files);
+    });
+  }
+
+  // ---- Bild verkleinern ----------------------------------------------------
+  function verkleinern(datei, kante, guete){
+    return new Promise(function(ok, fehler){
+      var fertig = function(bild, breite, hoehe){
+        var s = Math.min(1, kante/Math.max(breite,hoehe));
+        var c = document.createElement("canvas");
+        c.width = Math.round(breite*s); c.height = Math.round(hoehe*s);
+        c.getContext("2d").drawImage(bild, 0, 0, c.width, c.height);
+        c.toBlob(function(b){ b ? ok(b) : fehler(new Error("Canvas leer")); }, "image/jpeg", guete);
+      };
+      if (window.createImageBitmap){
+        createImageBitmap(datei, {imageOrientation:"from-image"}).then(function(bm){
+          fertig(bm, bm.width, bm.height); bm.close && bm.close();
+        }).catch(function(){ ueberBild(); });
+      } else ueberBild();
+
+      function ueberBild(){
+        var u = URL.createObjectURL(datei), im = new Image();
+        im.onload = function(){ fertig(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); };
+        im.onerror = function(){ URL.revokeObjectURL(u); fehler(new Error("Bild nicht lesbar")); };
+        im.src = u;
+      }
+    });
+  }
+
+  function fotosAufnehmen(a, dateien){
+    var liste = [].slice.call(dateien).filter(function(f){ return /^image\//.test(f.type); });
+    if (!liste.length) return;
+    var anzeige = document.getElementById("fortschritt");
+    var fertig = 0;
+    anzeige.textContent = "0 von " + liste.length + " verarbeitet …";
+
+    liste.reduce(function(kette, datei, i){
+      return kette.then(function(){
+        var stempel = new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
+        var name = a.id + "__NEU_" + stempel + "_" + (i+1) + ".jpg";
+        return Promise.all([verkleinern(datei,1500,0.82), verkleinern(datei,640,0.72)])
+          .then(function(b){
+            lokaleFotos["fotos/"+name] = b[0];
+            lokaleFotos["mini/"+name]  = b[1];
+            return Promise.all([idbSet("fotos/"+name, b[0]), idbSet("mini/"+name, b[1])]);
+          })
+          .then(function(){
+            var neu = a.fotos.concat([name]);
+            merke(a, "fotos", neu);
+            a.ohneFotos = false;
+            fertig++;
+            anzeige.textContent = fertig + " von " + liste.length + " verarbeitet …";
+          });
+      });
+    }, Promise.resolve())
+    .then(function(){
+      anzeige.textContent = fertig + (fertig===1?" Foto":" Fotos") + " hinzugefügt.";
+      offenesFoto = a.fotos.length - 1;
+      zeichneBlatt();
+      setTimeout(function(){
+        var f = document.getElementById("fortschritt"); if (f) f.textContent = "";
+      }, 4000);
+      balkenAktualisieren();
+    })
+    .catch(function(e){
+      anzeige.textContent = "Fehler: " + e.message;
+    });
+  }
+
+  function fotoEntfernen(a, i){
+    var name = a.fotos[i];
+    if (!confirm('Foto "' + name.slice(-24) + '" aus diesem Artikel entfernen?')) return;
+    var neu = a.fotos.slice(); neu.splice(i,1);
+    merke(a, "fotos", neu);
+    a.ohneFotos = !neu.length;
+    if (offenesFoto >= neu.length) offenesFoto = Math.max(0, neu.length-1);
+    zeichneBlatt();
+  }
+
+  function balkenAktualisieren(){
+    var n = anzahlAenderungen(), f = anzahlNeueFotos(), neu = neueArtikel.length;
+    var teile = [];
+    if (n) teile.push(n + (n===1?" Artikel geändert":" Artikel geändert"));
+    if (neu) teile.push(neu + (neu===1?" neuer Artikel":" neue Artikel"));
+    document.getElementById("balkenText").textContent =
+      teile.length ? teile.join(" · ") + " – noch nicht veröffentlicht" : "Keine Änderungen";
+    var gibtEtwas = (n > 0 || neu > 0 || f > 0);
+    document.getElementById("btnSpeichern").disabled = !gibtEtwas;
+    document.getElementById("btnVerwerfen").disabled = !gibtEtwas;
+    var bf = document.getElementById("btnFotos");
+    bf.textContent = "Sicherung (ZIP)" + (f ? " (" + f + ")" : "");
+    bf.disabled = (f === 0);
+  }
+
+  function modus(an){
+    document.body.classList.toggle("bearbeiten", an);
+    balkenAktualisieren();
+    if (offenerArtikel) zeichneBlatt();
+    zeichne();
+  }
+  document.getElementById("btnRaus").addEventListener("click", function(){
+    location.hash = ""; modus(false);
+  });
+
+  document.getElementById("btnNeu").addEventListener("click", neuerArtikelAnlegen);
+
+  document.getElementById("btnVerwerfen").addEventListener("click", function(){
+    if (!confirm("Alle Änderungen verwerfen – auch neu angelegte Artikel und die neu hochgeladenen Fotos?")) return;
+    aenderungen = {};
+    try { localStorage.removeItem(SPEICHER); } catch(e){}
+    neueArtikel = [];
+    try { localStorage.removeItem(SPEICHER_NEU); } catch(e){}
+    Object.keys(urlCache).forEach(function(k){ URL.revokeObjectURL(urlCache[k]); });
+    urlCache = {}; lokaleFotos = {};
+    idbLeeren().catch(function(){});
+    daten = JSON.parse(JSON.stringify(ARTIKEL));
+    if (offenerArtikel){
+      var id = offenerArtikel.id;
+      offenerArtikel = daten.filter(function(a){ return a.id === id; })[0];
+      if (offenerArtikel){ offenesFoto = 0; zeichneBlatt(); } else { schliesse(); }
+    }
+    balkenAktualisieren(); zeichne();
+  });
+
+  // ---- daten.js exportieren (lokale Sicherung) ----------------------------
+  function lade(name, blob){
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function datenJsText(){
+    var schlank = daten.map(function(a){
+      return { id:a.id, nr:a.nr, titel:a.titel, gruppe:a.gruppe, zustand:a.zustand,
+               beschreibung:a.beschreibung, preis:a.preis, vb:a.vb,
+               stand:a.stand, fotos:a.fotos };
+    });
+    return "/* ============================================================\n"+
+      "   FRIDA & FRITZ – DATEN\n"+
+      "   Zuletzt geaendert: " + new Date().toLocaleString("de-DE") + "\n"+
+      "   Aendern am einfachsten im Browser: \"#bearbeiten\" an die Adresse haengen.\n"+
+      "   stand: \"Verfügbar\" | \"Reserviert\" | \"Verkauft\"\n"+
+      "   preis: Zahl in Euro, oder null fuer \"Preis auf Anfrage\"\n"+
+      "   ============================================================ */\n\n"+
+      "const KOPF = " + JSON.stringify(kopf, null, 2) + ";\n\n"+
+      "const ARTIKEL = " + JSON.stringify(schlank, null, 1) + ";\n";
+  }
+
+  // ---- Veröffentlichen (direkt live, ohne Download/Deploy) ---------------
+  function arrayBufferZuBase64(buf){
+    var bytes = new Uint8Array(buf), binaer = "", schritt = 0x8000;
+    for (var i=0; i<bytes.length; i+=schritt){
+      binaer += String.fromCharCode.apply(null, bytes.subarray(i, i+schritt));
+    }
+    return btoa(binaer);
+  }
+
+  function pinHolen(){
+    var pin = null;
+    try { pin = localStorage.getItem("fridafritz.pin"); } catch(e){}
+    if (!pin){
+      pin = prompt("PIN zum Veröffentlichen eingeben:");
+      if (pin) { try { localStorage.setItem("fridafritz.pin", pin); } catch(e){} }
+    }
+    return pin;
+  }
+
+  function serverAufruf(pin, body){
+    return fetch("/.netlify/functions/speichern", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Pin": pin },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      if (res.status === 401){
+        try { localStorage.removeItem("fridafritz.pin"); } catch(e){}
+        throw new Error("Falscher PIN");
+      }
+      if (!res.ok) throw new Error("Server antwortete mit Status " + res.status);
+      return res.json().catch(function(){ return {}; });
+    });
+  }
+
+  document.getElementById("btnSpeichern").addEventListener("click", function(){
+    var pin = pinHolen();
+    if (!pin) return;
+    var btn = this, urspruenglich = btn.textContent;
+    btn.disabled = true;
+
+    var namen = Object.keys(lokaleFotos);
+    var kette = Promise.resolve();
+    namen.forEach(function(pfad, i){
+      kette = kette.then(function(){
+        btn.textContent = "Veröffentliche Fotos … (" + (i+1) + "/" + namen.length + ")";
+        return lokaleFotos[pfad].arrayBuffer().then(function(buf){
+          return serverAufruf(pin, { aktion:"foto", pfad:pfad, datenBase64: arrayBufferZuBase64(buf) });
+        });
+      });
+    });
+
+    kette
+      .then(function(){
+        btn.textContent = "Veröffentliche …";
+        return serverAufruf(pin, { aktion:"daten", datenJs: datenJsText() });
+      })
+      .then(function(){
+        aenderungen = {}; try { localStorage.removeItem(SPEICHER); } catch(e){}
+        neueArtikel = []; try { localStorage.removeItem(SPEICHER_NEU); } catch(e){}
+        geloeschteIds = []; sichereGeloescht();
+        Object.keys(urlCache).forEach(function(k){ URL.revokeObjectURL(urlCache[k]); });
+        urlCache = {}; lokaleFotos = {};
+        idbLeeren().catch(function(){});
+        alert("Veröffentlicht! Die Seite wird jetzt neu geladen und ist für alle aktuell.");
+        location.hash = "#bearbeiten";
+        location.reload();
+      })
+      .catch(function(e){
+        btn.disabled = false; btn.textContent = urspruenglich;
+        alert("Fehler beim Veröffentlichen: " + e.message + "\n\nBitte Internetverbindung/PIN prüfen und erneut versuchen. Es ist nichts verloren gegangen.");
+      });
+  });
+
+  // ---- Neue Fotos als ZIP -------------------------------------------------
+  var crcTab = (function(){
+    var t = new Uint32Array(256);
+    for (var n=0; n<256; n++){
+      var c = n;
+      for (var k=0; k<8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8){
+    var c = 0xFFFFFFFF;
+    for (var i=0; i<u8.length; i++) c = crcTab[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipBauen(eintraege){   // [{name, daten:Uint8Array}]
+    var teile = [], zentral = [], versatz = 0;
+    var enc = new TextEncoder();
+    function u16(n){ return [n & 255, (n>>>8) & 255]; }
+    function u32(n){ return [n & 255, (n>>>8)&255, (n>>>16)&255, (n>>>24)&255]; }
+
+    eintraege.forEach(function(e){
+      var nam = enc.encode(e.name), c = crc32(e.daten), gr = e.daten.length;
+      var lok = [].concat([80,75,3,4], u16(20), u16(0), u16(0), u16(0), u16(0),
+                          u32(c), u32(gr), u32(gr), u16(nam.length), u16(0));
+      teile.push(new Uint8Array(lok), nam, e.daten);
+      zentral.push({nam:nam, c:c, gr:gr, versatz:versatz});
+      versatz += lok.length + nam.length + gr;
+    });
+
+    var zStart = versatz, zLen = 0;
+    zentral.forEach(function(z){
+      var kopf = [].concat([80,75,1,2], u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
+                           u32(z.c), u32(z.gr), u32(z.gr), u16(z.nam.length),
+                           u16(0), u16(0), u16(0), u16(0), u32(0), u32(z.versatz));
+      teile.push(new Uint8Array(kopf), z.nam);
+      zLen += kopf.length + z.nam.length;
+    });
+    teile.push(new Uint8Array([].concat([80,75,5,6], u16(0), u16(0),
+      u16(zentral.length), u16(zentral.length), u32(zLen), u32(zStart), u16(0))));
+    return new Blob(teile, {type:"application/zip"});
+  }
+
+  document.getElementById("btnFotos").addEventListener("click", function(){
+    var namen = Object.keys(lokaleFotos);
+    if (!namen.length) return;
+    Promise.all(namen.map(function(n){
+      return lokaleFotos[n].arrayBuffer().then(function(b){
+        return { name:n, daten:new Uint8Array(b) };
+      });
+    })).then(function(eintraege){
+      lade("neue-fotos.zip", zipBauen(eintraege));
+      alert("neue-fotos.zip wurde heruntergeladen – reine lokale Sicherung der noch nicht "+
+            "veröffentlichten Fotos. Für die eigentliche Veröffentlichung oben auf "+
+            "\"Jetzt veröffentlichen\" klicken, das reicht allein.");
+    });
+  });
+
+  function hashPruefen(){ modus(location.hash.toLowerCase() === "#bearbeiten"); }
+  window.addEventListener("hashchange", hashPruefen);
+
+  // Warnen, wenn ungesicherte Änderungen verloren gingen
+  window.addEventListener("beforeunload", function(e){
+    if (anzahlAenderungen() === 0 && anzahlNeueFotos() === 0) return;
+    e.preventDefault(); e.returnValue = "";
+  });
+
+  // =========================================================================
+  // Start
+  // =========================================================================
+  zeichneKopf();
+  idbAlle().then(function(gespeichert){ lokaleFotos = gespeichert || {}; })
+           .catch(function(){ lokaleFotos = {}; })
+           .then(function(){
+             wendeAn(); zeichne(); hashPruefen();
+           });
+})();
+</script>
+</body>
+</html>
