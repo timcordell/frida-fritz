@@ -340,7 +340,9 @@ const ARTIKEL = [
   "preis": 8,
   "vb": true,
   "stand": "Verfügbar",
-  "fotos": []
+  "fotos": [
+   "96_Sektglaeser_IKEA_SVALKA_57Stk__IMG_7274.jpg"
+  ]
  },
  {
   "id": "102_Spaghetti_Eispresse",
@@ -408,6 +410,8 @@ const ARTIKEL = [
   "preis": 1,
   "vb": false,
   "stand": "Verfügbar",
-  "fotos": []
+  "fotos": [
+   "115_Trinkglas_VEGA_0-4l__IMG_7270.jpg"
+  ]
  }
 ];
