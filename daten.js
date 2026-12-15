@@ -130,7 +130,7 @@ const ARTIKEL = [
   "titel": "Eiswannen Edelstahl 5 L Gastro Speiseeis",
   "gruppe": "Gastronomie",
   "zustand": "Gebraucht, guter Zustand",
-  "beschreibung": "52 Eiswannen aus Edelstahl mit 5 Liter Fassungsvermögen, aus Betriebsauflösung. Für Speiseeisvitrinen und Eistheken. Gebraucht, gereinigt, alle einsatzbereit. Passende Silikondeckel sind separat im Angebot. Abgabe im Posten. Abholung.",
+  "beschreibung": "Eiswannen aus Edelstahl mit 5 Liter Fassungsvermögen, aus Betriebsauflösung. Für Speiseeisvitrinen und Eistheken. Gebraucht, gereinigt, alle einsatzbereit. Passende Silikondeckel sind separat im Angebot. Abgabe im Posten. Abholung.",
   "preis": 5,
   "vb": true,
   "stand": "Verfügbar",
