@@ -354,7 +354,9 @@ const ARTIKEL = [
   "preis": 400,
   "vb": true,
   "stand": "Verfügbar",
-  "fotos": []
+  "fotos": [
+   "102_Spaghetti_Eispresse__IMG_6533.jpg"
+  ]
  },
  {
   "id": "110_Sitzkissen_Outdoor",
