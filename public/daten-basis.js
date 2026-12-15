@@ -160,10 +160,10 @@ const ARTIKEL = [
  {
   "id": "50_Backbleche_Aluminium_60x40",
   "nr": 50,
-  "titel": "Backbleche Aluminium 60x40x5 cm Gastro Bäckerei",
+  "titel": "Backbleche Aluminium 40x30x3 cm Gastro Bäckerei",
   "gruppe": "Gastronomie",
   "zustand": "Gebraucht, guter Zustand",
-  "beschreibung": "7 Backbleche aus Aluminium im Normmaß 60 x 40 x 5 cm, aus Betriebsauflösung. Passend für alle gängigen Gastro- und Bäckereiöfen mit 60x40-Einschub. Gebraucht, mit Gebrauchsspuren, alle stabil und einsatzbereit. Abgabe im Posten, Abholung.",
+  "beschreibung": "Backbleche aus Aluminium im Maß 40 x 30 x 3 cm, aus Betriebsauflösung. Für Gastro- und Bäckereiöfen. Gebraucht, mit Gebrauchsspuren, alle stabil und einsatzbereit. Abgabe im Posten, Abholung.",
   "preis": 2,
   "vb": true,
   "stand": "Verfügbar",
@@ -171,21 +171,6 @@ const ARTIKEL = [
    "50_Backbleche_Aluminium_60x40__IMG_6109.jpg",
    "50_Backbleche_Aluminium_60x40__IMG_6110.jpg",
    "50_Backbleche_Aluminium_60x40__IMG_6111.jpg"
-  ]
- },
- {
-  "id": "58_Longdrinkglaeser",
-  "nr": 58,
-  "titel": "Longdrinkgläser Gastro Posten",
-  "gruppe": "Gastronomie",
-  "zustand": "Gebraucht, guter Zustand",
-  "beschreibung": "Posten Longdrinkgläser, Gastroqualität. Aus Betriebsauflösung. Abholung.",
-  "preis": 20,
-  "vb": true,
-  "stand": "Verfügbar",
-  "fotos": [
-   "58_Longdrinkglaeser__IMG_6125.jpg",
-   "58_Longdrinkglaeser__IMG_6126.jpg"
   ]
  },
  {
@@ -218,22 +203,6 @@ const ARTIKEL = [
   "fotos": [
    "62_Blechstaender_Aluminium__IMG_6133.jpg",
    "62_Blechstaender_Aluminium__IMG_6134.jpg"
-  ]
- },
- {
-  "id": "63_Glastassen_mit_Henkel",
-  "nr": 63,
-  "titel": "Glastassen mit Henkel Gastro Posten",
-  "gruppe": "Gastronomie",
-  "zustand": "Gebraucht, guter Zustand",
-  "beschreibung": "Posten Glastassen mit Henkel, für Latte Macchiato oder Tee. Aus Betriebsauflösung. Abholung.",
-  "preis": 18,
-  "vb": true,
-  "stand": "Verfügbar",
-  "fotos": [
-   "63_Glastassen_mit_Henkel__IMG_6135.jpg",
-   "63_Glastassen_mit_Henkel__IMG_6136.jpg",
-   "63_Glastassen_mit_Henkel__IMG_6137.jpg"
   ]
  },
  {
