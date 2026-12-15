@@ -280,18 +280,77 @@
       a.onerror = function(){ fehler(a.error); };
     });
   }
+
+  // ---- Eigene Dialoge (iOS-Chrome unterdrückt confirm/alert/prompt gern) ----
+  function dialog(text, knoepfe, eingabe){
+    return new Promise(function(ok){
+      var d = document.createElement("div");
+      d.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px";
+      var b = document.createElement("div");
+      b.style.cssText = "background:#fff;color:#222;max-width:420px;width:100%;border-radius:14px;padding:20px;font:16px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.4)";
+      var p = document.createElement("div"); p.style.whiteSpace = "pre-wrap"; p.textContent = text; b.appendChild(p);
+      var inp = null;
+      if (eingabe){
+        inp = document.createElement("input"); inp.type = "password"; inp.autocomplete = "off";
+        inp.style.cssText = "width:100%;box-sizing:border-box;margin-top:12px;padding:12px;font-size:18px;border:1px solid #999;border-radius:8px";
+        b.appendChild(inp);
+      }
+      var zeile = document.createElement("div");
+      zeile.style.cssText = "display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap";
+      knoepfe.forEach(function(k){
+        var t = document.createElement("button"); t.type = "button"; t.textContent = k.t;
+        t.style.cssText = "padding:12px 16px;font-size:16px;border-radius:8px;border:1px solid #888;background:" + (k.p ? "#222" : "#eee") + ";color:" + (k.p ? "#fff" : "#222");
+        t.addEventListener("click", function(){
+          var wert = inp ? inp.value : "";
+          d.parentNode && d.parentNode.removeChild(d);
+          ok({ w: k.w, eingabe: wert });
+        });
+        zeile.appendChild(t);
+      });
+      b.appendChild(zeile); d.appendChild(b); document.body.appendChild(d);
+      if (inp) setTimeout(function(){ try { inp.focus(); } catch(e){} }, 50);
+    });
+  }
+  function frage(text, okText){
+    return dialog(text, [{t:"Abbrechen", w:false}, {t:okText || "OK", w:true, p:true}]).then(function(r){ return r.w; });
+  }
+  function meldung(text){ return dialog(text, [{t:"OK", w:true, p:true}]); }
+
+  // Blob sicher lesen: mit Zeitlimit, damit nichts endlos hängt
+  function blobBytes(blob, ms){
+    return new Promise(function(ok, nein){
+      var fertig = false;
+      var t = setTimeout(function(){ if (!fertig){ fertig = true; nein(new Error("Foto nicht lesbar (Zeitüberschreitung)")); } }, ms || 15000);
+      try {
+        var r = new FileReader();
+        r.onload  = function(){ if (fertig) return; fertig = true; clearTimeout(t); ok(r.result); };
+        r.onerror = function(){ if (fertig) return; fertig = true; clearTimeout(t); nein(r.error || new Error("Foto nicht lesbar")); };
+        r.readAsArrayBuffer(blob);
+      } catch(e){ clearTimeout(t); fertig = true; nein(e); }
+    });
+  }
+  var ausgeschlossen = {};   // Fotos, die beim Veröffentlichen übersprungen werden
+
   function idbSet(schluessel, blob){
-    return db().then(function(d){ return new Promise(function(ok,f){
-      var t = d.transaction("bilder","readwrite").objectStore("bilder").put(blob, schluessel);
-      t.onsuccess = ok; t.onerror = function(){ f(t.error); };
-    });});
+    // Rohdaten statt Blob speichern: Blobs aus IndexedDB werden auf iOS gern unlesbar
+    return blobBytes(blob, 20000).then(function(buf){
+      return db().then(function(d){ return new Promise(function(ok,f){
+        var t = d.transaction("bilder","readwrite").objectStore("bilder").put({ buf: buf, typ: blob.type || "image/jpeg" }, schluessel);
+        t.onsuccess = ok; t.onerror = function(){ f(t.error); };
+      });});
+    });
   }
   function idbAlle(){
     return db().then(function(d){ return new Promise(function(ok,f){
       var st = d.transaction("bilder","readonly").objectStore("bilder");
       var k = st.getAllKeys(), v = st.getAll(), r = {};
       k.onsuccess = function(){ v.onsuccess = function(){
-        k.result.forEach(function(key,i){ r[key] = v.result[i]; }); ok(r);
+        k.result.forEach(function(key,i){
+          var w = v.result[i];
+          if (w instanceof Blob) r[key] = w;                                  // alter Stand
+          else if (w && w.buf) r[key] = new Blob([w.buf], { type: w.typ || "image/jpeg" });
+        });
+        ok(r);
       };};
       st.transaction.onerror = function(){ f(st.transaction.error); };
     });});
@@ -367,16 +426,18 @@
     oeffne(a.id);
   }
   function artikelLoeschen(a){
-    var frage = 'Artikel "'+a.titel+'" (Nr. '+String(a.nr).padStart(2,"0")+') endgültig entfernen?\n\n'+
+    var frage_ = 'Artikel "'+a.titel+'" (Nr. '+String(a.nr).padStart(2,"0")+') endgültig entfernen?\n\n'+
       'Das kann NICHT rückgängig gemacht werden (auch nicht über "Verwerfen") und wirkt sich erst '+
       'nach "Jetzt veröffentlichen" auf der veröffentlichten Seite aus.';
-    if (!confirm(frage)) return;
-    geloeschteIds.push(a.id);
-    sichereGeloescht();
-    daten = daten.filter(function(x){ return x.id !== a.id; });
-    if (aenderungen[a.id]){ delete aenderungen[a.id]; sichere(); }
-    schliesse();
-    balkenAktualisieren();
+    frage(frage_, "Endgültig entfernen").then(function(ja){
+      if (!ja) return;
+      geloeschteIds.push(a.id);
+      sichereGeloescht();
+      daten = daten.filter(function(x){ return x.id !== a.id; });
+      if (aenderungen[a.id]){ delete aenderungen[a.id]; sichere(); }
+      schliesse();
+      balkenAktualisieren();
+    });
   }
   function sichere(){
     try { localStorage.setItem(SPEICHER, JSON.stringify(aenderungen)); } catch(e){}
@@ -725,12 +786,14 @@
 
   function fotoEntfernen(a, i){
     var name = a.fotos[i];
-    if (!confirm('Foto "' + name.slice(-24) + '" aus diesem Artikel entfernen?')) return;
-    var neu = a.fotos.slice(); neu.splice(i,1);
-    merke(a, "fotos", neu);
-    a.ohneFotos = !neu.length;
-    if (offenesFoto >= neu.length) offenesFoto = Math.max(0, neu.length-1);
-    zeichneBlatt();
+    frage('Foto "' + name.slice(-24) + '" aus diesem Artikel entfernen?', "Entfernen").then(function(ja){
+      if (!ja) return;
+      var neu = a.fotos.slice(); neu.splice(i,1);
+      merke(a, "fotos", neu);
+      a.ohneFotos = !neu.length;
+      if (offenesFoto >= neu.length) offenesFoto = Math.max(0, neu.length-1);
+      zeichneBlatt();
+    });
   }
 
   function balkenAktualisieren(){
@@ -761,7 +824,8 @@
   document.getElementById("btnNeu").addEventListener("click", neuerArtikelAnlegen);
 
   document.getElementById("btnVerwerfen").addEventListener("click", function(){
-    if (!confirm("Alle Änderungen verwerfen – auch neu angelegte Artikel und die neu hochgeladenen Fotos?")) return;
+    frage("Alle Änderungen verwerfen – auch neu angelegte Artikel und die neu hochgeladenen Fotos?", "Verwerfen").then(function(ja){
+    if (!ja) return;
     aenderungen = {};
     try { localStorage.removeItem(SPEICHER); } catch(e){}
     neueArtikel = [];
@@ -776,6 +840,7 @@
       if (offenerArtikel){ offenesFoto = 0; zeichneBlatt(); } else { schliesse(); }
     }
     balkenAktualisieren(); zeichne();
+    });
   });
 
   // ---- daten.js exportieren (lokale Sicherung) ----------------------------
@@ -790,7 +855,8 @@
     var schlank = daten.map(function(a){
       return { id:a.id, nr:a.nr, titel:a.titel, gruppe:a.gruppe, zustand:a.zustand,
                beschreibung:a.beschreibung, preis:a.preis, vb:a.vb,
-               stand:a.stand, fotos:a.fotos };
+               stand:a.stand,
+               fotos:a.fotos.filter(function(f){ return !ausgeschlossen["fotos/"+f] && !ausgeschlossen["mini/"+f]; }) };
     });
     return "/* ============================================================\n"+
       "   FRIDA & FRITZ – DATEN\n"+
@@ -815,65 +881,112 @@
   function pinHolen(){
     var pin = null;
     try { pin = localStorage.getItem("fridafritz.pin"); } catch(e){}
-    if (!pin){
-      pin = prompt("PIN zum Veröffentlichen eingeben:");
-      if (pin) { try { localStorage.setItem("fridafritz.pin", pin); } catch(e){} }
-    }
-    return pin;
-  }
-
-  function serverAufruf(pin, body){
-    return fetch("/.netlify/functions/speichern", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Pin": pin },
-      body: JSON.stringify(body)
-    }).then(function(res){
-      if (res.status === 401){
-        try { localStorage.removeItem("fridafritz.pin"); } catch(e){}
-        throw new Error("Falscher PIN");
-      }
-      if (!res.ok) throw new Error("Server antwortete mit Status " + res.status);
-      return res.json().catch(function(){ return {}; });
+    if (pin) return Promise.resolve(pin);
+    return dialog("PIN zum Veröffentlichen eingeben:", [{t:"Abbrechen", w:false}, {t:"OK", w:true, p:true}], true).then(function(r){
+      if (!r.w || !r.eingabe) return null;
+      try { localStorage.setItem("fridafritz.pin", r.eingabe); } catch(e){}
+      return r.eingabe;
     });
   }
 
-  document.getElementById("btnSpeichern").addEventListener("click", function(){
-    var pin = pinHolen();
-    if (!pin) return;
-    var btn = this, urspruenglich = btn.textContent;
-    btn.disabled = true;
+  function serverAufruf(pin, body, ms){
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, ms || 60000);
+    return fetch("/.netlify/functions/speichern", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Pin": pin },
+      body: JSON.stringify(body),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function(res){
+      clearTimeout(timer);
+      if (res.status === 401){
+        try { localStorage.removeItem("fridafritz.pin"); } catch(e){}
+        var e = new Error("Falscher PIN"); e.fatal = true; throw e;
+      }
+      if (!res.ok){
+        return res.text().then(function(t){
+          var e = new Error("Server antwortete mit Status " + res.status + (t ? ": " + t.slice(0,120) : ""));
+          if (res.status === 404 || res.status === 413) e.fatal = true;
+          throw e;
+        });
+      }
+      return res.json().catch(function(){ return {}; });
+    }, function(err){
+      clearTimeout(timer);
+      throw new Error(err && err.name === "AbortError" ? "Zeitüberschreitung – Netz zu langsam" : "Keine Verbindung zum Server");
+    });
+  }
+  function mitWiederholung(fn, versuche){
+    return fn().catch(function(e){
+      if (e.fatal || versuche <= 1) throw e;
+      return new Promise(function(ok){ setTimeout(ok, 1500); }).then(function(){ return mitWiederholung(fn, versuche-1); });
+    });
+  }
 
-    var namen = Object.keys(lokaleFotos);
+  function fotoName(pfad){ return pfad.replace(/^(fotos|mini)\//, ""); }
+
+  function veroeffentlichen(pin, ueberspringen){
+    var btn = document.getElementById("btnSpeichern"), urspruenglich = btn.getAttribute("data-text") || btn.textContent;
+    btn.setAttribute("data-text", urspruenglich);
+    btn.disabled = true;
+    ausgeschlossen = {};
+
+    // Nur Fotos hochladen, die ein vorhandener Artikel noch verwendet
+    var gebraucht = {};
+    daten.forEach(function(a){ (a.fotos || []).forEach(function(f){ gebraucht["fotos/"+f] = 1; gebraucht["mini/"+f] = 1; }); });
+    var namen = Object.keys(lokaleFotos).filter(function(p){ return gebraucht[p]; });
+    var defekt = {};
     var kette = Promise.resolve();
     namen.forEach(function(pfad, i){
       kette = kette.then(function(){
         btn.textContent = "Veröffentliche Fotos … (" + (i+1) + "/" + namen.length + ")";
-        return lokaleFotos[pfad].arrayBuffer().then(function(buf){
-          return serverAufruf(pin, { aktion:"foto", pfad:pfad, datenBase64: arrayBufferZuBase64(buf) });
+        return blobBytes(lokaleFotos[pfad], 15000).then(function(buf){
+          return mitWiederholung(function(){
+            return serverAufruf(pin, { aktion:"foto", pfad:pfad, datenBase64: arrayBufferZuBase64(buf) }, 60000);
+          }, 3);
+        }, function(){
+          defekt[fotoName(pfad)] = true;   // Foto auf dem Gerät nicht lesbar
         });
       });
     });
 
-    kette
-      .then(function(){
-        btn.textContent = "Veröffentliche …";
-        return serverAufruf(pin, { aktion:"daten", datenJs: datenJsText() });
-      })
-      .then(function(){
-        aenderungen = {}; try { localStorage.removeItem(SPEICHER); } catch(e){}
-        neueArtikel = []; try { localStorage.removeItem(SPEICHER_NEU); } catch(e){}
-        geloeschteIds = []; sichereGeloescht();
-        Object.keys(urlCache).forEach(function(k){ URL.revokeObjectURL(urlCache[k]); });
-        urlCache = {}; lokaleFotos = {};
-        idbLeeren().catch(function(){});
-        alert("Veröffentlicht! Die Seite wird jetzt neu geladen und ist für alle aktuell.");
-        location.hash = "#bearbeiten";
-        location.reload();
-      })
-      .catch(function(e){
-        btn.disabled = false; btn.textContent = urspruenglich;
-        alert("Fehler beim Veröffentlichen: " + e.message + "\n\nBitte Internetverbindung/PIN prüfen und erneut versuchen. Es ist nichts verloren gegangen.");
-      });
+    return kette.then(function(){
+      var kaputte = Object.keys(defekt);
+      if (!kaputte.length) return true;
+      kaputte.forEach(function(n){ ausgeschlossen["fotos/"+n] = 1; ausgeschlossen["mini/"+n] = 1; });
+      return dialog(kaputte.length + " Foto(s) sind auf diesem Gerät nicht mehr lesbar und können nicht hochgeladen werden.\n\n" +
+        "Soll ohne diese Fotos veröffentlicht werden? Du kannst sie danach einfach neu hinzufügen.",
+        [{t:"Abbrechen", w:false}, {t:"Ohne diese Fotos veröffentlichen", w:true, p:true}]).then(function(r){
+          if (!r.w){ ausgeschlossen = {}; throw new Error("Abgebrochen – nichts wurde veröffentlicht."); }
+          return true;
+        });
+    })
+    .then(function(){
+      btn.textContent = "Veröffentliche …";
+      return mitWiederholung(function(){ return serverAufruf(pin, { aktion:"daten", datenJs: datenJsText() }, 60000); }, 3);
+    })
+    .then(function(){
+      aenderungen = {}; try { localStorage.removeItem(SPEICHER); } catch(e){}
+      neueArtikel = []; try { localStorage.removeItem(SPEICHER_NEU); } catch(e){}
+      geloeschteIds = []; sichereGeloescht();
+      Object.keys(urlCache).forEach(function(k){ URL.revokeObjectURL(urlCache[k]); });
+      urlCache = {}; lokaleFotos = {};
+      return idbLeeren().catch(function(){});
+    })
+    .then(function(){ return meldung("Veröffentlicht! Die Seite wird jetzt neu geladen und ist für alle aktuell."); })
+    .then(function(){
+      location.hash = "#bearbeiten";
+      location.reload();
+    })
+    .catch(function(e){
+      ausgeschlossen = {};
+      btn.disabled = false; btn.textContent = urspruenglich;
+      return meldung("Veröffentlichen hat nicht geklappt: " + e.message + "\n\nEs ist nichts verloren gegangen. Bitte erneut versuchen.");
+    });
+  }
+
+  document.getElementById("btnSpeichern").addEventListener("click", function(){
+    pinHolen().then(function(pin){ if (pin) veroeffentlichen(pin); });
   });
 
   // ---- Neue Fotos als ZIP -------------------------------------------------
@@ -922,15 +1035,19 @@
   document.getElementById("btnFotos").addEventListener("click", function(){
     var namen = Object.keys(lokaleFotos);
     if (!namen.length) return;
-    Promise.all(namen.map(function(n){
-      return lokaleFotos[n].arrayBuffer().then(function(b){
-        return { name:n, daten:new Uint8Array(b) };
+    var eintraege = [], kaputt = 0;
+    namen.reduce(function(kette, n){
+      return kette.then(function(){
+        return blobBytes(lokaleFotos[n], 15000).then(function(b){
+          eintraege.push({ name:n, daten:new Uint8Array(b) });
+        }, function(){ kaputt++; });
       });
-    })).then(function(eintraege){
+    }, Promise.resolve()).then(function(){
+      if (!eintraege.length) return meldung("Keines der Fotos ist auf diesem Gerät noch lesbar.");
       lade("neue-fotos.zip", zipBauen(eintraege));
-      alert("neue-fotos.zip wurde heruntergeladen – reine lokale Sicherung der noch nicht "+
-            "veröffentlichten Fotos. Für die eigentliche Veröffentlichung oben auf "+
-            "\"Jetzt veröffentlichen\" klicken, das reicht allein.");
+      return meldung("neue-fotos.zip wurde heruntergeladen (" + eintraege.length + " Dateien" +
+        (kaputt ? ", " + kaputt + " nicht lesbar" : "") + "). Das ist nur eine lokale Sicherung. " +
+        "Zum Veröffentlichen oben auf \"Jetzt veröffentlichen\" tippen.");
     });
   });
 
@@ -947,7 +1064,8 @@
   // Start
   // =========================================================================
   zeichneKopf();
-  idbAlle().then(function(gespeichert){ lokaleFotos = gespeichert || {}; })
+  Promise.race([ idbAlle(), new Promise(function(ok){ setTimeout(function(){ ok({}); }, 5000); }) ])
+           .then(function(gespeichert){ lokaleFotos = gespeichert || {}; })
            .catch(function(){ lokaleFotos = {}; })
            .then(function(){
              wendeAn(); zeichne(); hashPruefen();

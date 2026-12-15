@@ -1,0 +1,24 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Aktuelle Daten kommen aus dem Speicher (Bearbeiten-Modus), sonst aus daten-basis.js
+[[redirects]]
+  from = "/daten.js"
+  to = "/.netlify/functions/daten"
+  status = 200
+  force = true
+
+# Neue Fotos aus dem Bearbeiten-Modus; vorhandene Dateien im Repository haben Vorrang
+[[redirects]]
+  from = "/fotos/*"
+  to = "/.netlify/functions/foto"
+  status = 200
+
+[[redirects]]
+  from = "/mini/*"
+  to = "/.netlify/functions/foto"
+  status = 200
