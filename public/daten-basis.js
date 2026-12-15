@@ -19,11 +19,11 @@ const ARTIKEL = [
  {
   "id": "13_Haengelampen_gruen",
   "nr": 13,
-  "titel": "Hängelampen grün Rattan-Optik Pendelleuchten",
+  "titel": "Hängelampen rot Rattan-Optik Pendelleuchten",
   "gruppe": "Lampen & Licht",
   "zustand": "Gebraucht, guter Zustand",
-  "beschreibung": "Pendelleuchten in grüner Rattan-/Flechtoptik aus Betriebsauflösung. Abholung.",
-  "preis": 35,
+  "beschreibung": "Pendelleuchten in roter Rattan-/Flechtoptik aus Betriebsauflösung. Abholung.",
+  "preis": 15,
   "vb": true,
   "stand": "Verfügbar",
   "fotos": [
